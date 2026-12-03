@@ -174,7 +174,7 @@ impl Tables {
 
 #[cfg(test)]
 mod tests {
-    use super::super::alphabet::{STALWART, STANDARD, Tables};
+    use super::super::alphabet::{UUMAIL, STANDARD, Tables};
     use crate::test_rng::{XorShift, lengths, scaled};
     use std::mem::MaybeUninit;
 
@@ -254,7 +254,7 @@ mod tests {
         let scalar = Kernel(Tables::encode_groups_scalar);
         for len in lengths(400).chain([1024, 4095, 4096, 4097, 20_000]) {
             let input = rng.bytes(len);
-            for tables in [&STANDARD, &STALWART] {
+            for tables in [&STANDARD, &UUMAIL] {
                 let (_, encoded) = scalar.run(tables, &input, len * 2);
                 for level in &levels {
                     let name = level.name;
@@ -291,7 +291,7 @@ mod tests {
             .chain([u64::MAX])
             .chain((0..scaled(5000)).map(|_| rng.next() >> rng.below(64)))
             .collect();
-        for tables in [&STANDARD, &STALWART] {
+        for tables in [&STANDARD, &UUMAIL] {
             for &value in &values {
                 let expected = tables.numeral_scalar(value);
                 let numeral = tables.numeral(value);

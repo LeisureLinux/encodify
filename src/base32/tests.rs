@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0 OR MIT
  */
 
-use super::{Alphabet, Base32, Padding, STALWART, STANDARD, STANDARD_NO_PAD};
+use super::{Alphabet, Base32, Padding, UUMAIL, STANDARD, STANDARD_NO_PAD};
 use crate::{
     Error,
     test_rng::{XorShift, lengths, scaled},
@@ -18,17 +18,17 @@ use std::{
 const ENGINES: [Base32; 6] = [
     STANDARD,
     STANDARD_NO_PAD,
-    STALWART,
+    UUMAIL,
     STANDARD.with_padding(Padding::Optional),
-    Base32::new(Alphabet::Stalwart),
-    Base32::new(Alphabet::Stalwart).with_padding(Padding::Optional),
+    Base32::new(Alphabet::UUMail),
+    Base32::new(Alphabet::UUMail).with_padding(Padding::Optional),
 ];
 
 impl Base32 {
     fn symbols(&self) -> &'static [u8; 32] {
         match self.alphabet() {
             Alphabet::Standard => b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567",
-            Alphabet::Stalwart => b"abcdefghijklmnopqrstuvwxyz792013",
+            Alphabet::UUMail => b"abcdefghijklmnopqrstuvwxyz792013",
         }
     }
 
@@ -225,7 +225,7 @@ fn rfc6541_atps_labels() {
 }
 
 #[test]
-fn stalwart_id_golden_vectors() {
+fn uumail_id_golden_vectors() {
     for (value, text) in [
         (0, "a"),
         (1, "b"),
@@ -242,15 +242,15 @@ fn stalwart_id_golden_vectors() {
         (20080258862541, "singleton"),
         ((1000 << 32) | 5000, "d0aaaae2i"),
     ] {
-        assert_eq!(&*STALWART.encode_u64(value), text);
-        assert_eq!(STALWART.encode_u64(value).to_string(), text);
+        assert_eq!(&*UUMAIL.encode_u64(value), text);
+        assert_eq!(UUMAIL.encode_u64(value).to_string(), text);
         let mut appended = b"id:".to_vec();
-        assert_eq!(STALWART.encode_u64_append(value, &mut appended), text.len());
+        assert_eq!(UUMAIL.encode_u64_append(value, &mut appended), text.len());
         assert_eq!(appended, format!("id:{text}").as_bytes());
         let mut string = String::from("id:");
-        STALWART.encode_u64_append(value, &mut string);
+        UUMAIL.encode_u64_append(value, &mut string);
         assert_eq!(string, format!("id:{text}"));
-        assert_eq!(STALWART.decode_u64(text), Ok(value));
+        assert_eq!(UUMAIL.decode_u64(text), Ok(value));
     }
 }
 
@@ -341,10 +341,10 @@ fn u64_numerals_reject_invalid_text() {
             },
         ),
     ] {
-        assert_eq!(STALWART.decode_u64(text), Err(error), "{text:?}");
+        assert_eq!(UUMAIL.decode_u64(text), Err(error), "{text:?}");
     }
-    assert_eq!(STALWART.decode_u64("aaaaaaaaaaaab"), Ok(1));
-    assert_eq!(STALWART.decode_u64("p333333333333"), Ok(u64::MAX));
+    assert_eq!(UUMAIL.decode_u64("aaaaaaaaaaaab"), Ok(1));
+    assert_eq!(UUMAIL.decode_u64("p333333333333"), Ok(u64::MAX));
     assert_eq!(STANDARD.decode_u64("P777777777777"), Ok(u64::MAX));
     assert_eq!(
         STANDARD.decode_u64("b"),
@@ -361,7 +361,7 @@ fn u64_numerals_reject_invalid_text() {
             .collect();
         let expected = (1..=13).contains(&len).then(|| {
             text.iter().try_fold(0u64, |value, &byte| {
-                let digit = STALWART
+                let digit = UUMAIL
                     .symbols()
                     .iter()
                     .position(|&symbol| symbol == byte)?;
@@ -369,7 +369,7 @@ fn u64_numerals_reject_invalid_text() {
             })
         });
         assert_eq!(
-            STALWART.decode_u64(&text).ok(),
+            UUMAIL.decode_u64(&text).ok(),
             expected.flatten(),
             "{:?}",
             String::from_utf8_lossy(&text)
@@ -379,7 +379,7 @@ fn u64_numerals_reject_invalid_text() {
 
 #[test]
 fn u64_text_behaves_like_str() {
-    let text = STALWART.encode_u64(33);
+    let text = UUMAIL.encode_u64(33);
     assert_eq!(text.len(), 2);
     assert_eq!(text.as_str(), "bb");
     assert_eq!(AsRef::<[u8]>::as_ref(&text), b"bb");
@@ -389,9 +389,9 @@ fn u64_text_behaves_like_str() {
         "  bb|bb  |  bb  |b"
     );
     assert_eq!(format!("{text:?}"), "\"bb\"");
-    assert_eq!(text, STALWART.encode_u64(33));
-    assert_ne!(text, STALWART.encode_u64(34));
-    assert!(STALWART.encode_u64(33) < STALWART.encode_u64(34));
+    assert_eq!(text, UUMAIL.encode_u64(33));
+    assert_ne!(text, UUMAIL.encode_u64(34));
+    assert!(UUMAIL.encode_u64(33) < UUMAIL.encode_u64(34));
     let mut hashed = DefaultHasher::new();
     text.hash(&mut hashed);
     let mut expected = DefaultHasher::new();
@@ -600,7 +600,7 @@ fn strict_errors_point_at_the_offending_byte() {
             Error::NonCanonical { offset: 9 },
         ),
         (
-            STALWART,
+            UUMAIL,
             b"mzxw6ytb",
             Error::InvalidByte {
                 offset: 4,
@@ -608,15 +608,15 @@ fn strict_errors_point_at_the_offending_byte() {
             },
         ),
         (
-            STALWART,
+            UUMAIL,
             b"mfRgg",
             Error::InvalidByte {
                 offset: 2,
                 byte: b'R',
             },
         ),
-        (STALWART, b"mfrgg=", Error::InvalidPadding { offset: 5 }),
-        (STALWART, b"mfrgh", Error::NonCanonical { offset: 4 }),
+        (UUMAIL, b"mfrgg=", Error::InvalidPadding { offset: 5 }),
+        (UUMAIL, b"mfrgh", Error::NonCanonical { offset: 4 }),
     ] {
         assert_eq!(engine.decode(input), Err(error), "{input:?}");
         let mut out = [0u8; 64];
@@ -640,25 +640,25 @@ fn strict_errors_point_at_the_offending_byte() {
 
 #[test]
 fn stream_decoder_stops_at_the_first_non_symbol() {
-    let mut decoder = STALWART.decoder("mfrgg.rest");
+    let mut decoder = UUMAIL.decoder("mfrgg.rest");
     assert_eq!(decoder.by_ref().collect::<Vec<_>>(), b"abc");
     assert_eq!(decoder.remaining(), b".rest");
 
-    let mut decoder = STALWART.decoder("mfrggb");
+    let mut decoder = UUMAIL.decoder("mfrggb");
     assert_eq!(decoder.by_ref().collect::<Vec<_>>(), b"abc");
     assert_eq!(decoder.remaining(), b"b");
 
-    assert_eq!(STALWART.decoder("mfrgh").collect::<Vec<_>>(), b"abc");
-    assert_eq!(STALWART.decoder("b").collect::<Vec<_>>(), b"");
+    assert_eq!(UUMAIL.decoder("mfrgh").collect::<Vec<_>>(), b"abc");
+    assert_eq!(UUMAIL.decoder("b").collect::<Vec<_>>(), b"");
 
-    let mut decoder = STALWART.decoder("mfRgg");
+    let mut decoder = UUMAIL.decoder("mfRgg");
     assert_eq!(decoder.by_ref().collect::<Vec<_>>(), b"a");
     assert_eq!(decoder.remaining(), b"Rgg");
     assert_eq!(decoder.next(), None);
 
     let mut iter = b"smfrgg".iter();
     assert_eq!(iter.next(), Some(&b's'));
-    assert_eq!(STALWART.decoder_from_iter(iter).collect::<Vec<_>>(), b"abc");
+    assert_eq!(UUMAIL.decoder_from_iter(iter).collect::<Vec<_>>(), b"abc");
 
     let mut decoder = STANDARD.decoder("MZXW6===");
     assert_eq!(decoder.by_ref().collect::<Vec<_>>(), b"foo");
@@ -671,9 +671,9 @@ fn stream_decoder_reports_the_remaining_input_while_reading() {
     for _ in 0..scaled(2_000) {
         let len = rng.below(40);
         let input = rng.bytes(len);
-        let encoded = STALWART.encode(&input);
+        let encoded = UUMAIL.encode(&input);
         let text = format!("{encoded}.{}", rng.below(1000));
-        let mut decoder = STALWART.decoder(&text);
+        let mut decoder = UUMAIL.decoder(&text);
         let mut consumed = 0;
         while let Some(byte) = decoder.next() {
             assert_eq!(Some(&byte), input.get(consumed));
@@ -684,7 +684,7 @@ fn stream_decoder_reports_the_remaining_input_while_reading() {
         }
         assert_eq!(consumed, input.len());
         assert!(decoder.remaining().starts_with(b"."));
-        let (low, high) = STALWART.decoder(&text).size_hint();
+        let (low, high) = UUMAIL.decoder(&text).size_hint();
         assert_eq!(low, 0);
         assert!(high.is_some_and(|high| high >= input.len()));
     }
@@ -694,7 +694,7 @@ fn stream_decoder_reports_the_remaining_input_while_reading() {
 fn stream_encoder_flushes_on_drop_and_keeps_the_prefix() {
     let mut out = String::from("s");
     {
-        let mut encoder = STALWART.encoder(&mut out);
+        let mut encoder = UUMAIL.encoder(&mut out);
         encoder.push(b"a");
         encoder.push(b"b");
         encoder.push(b"c");

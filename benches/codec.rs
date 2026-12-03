@@ -18,8 +18,8 @@ const SEED: u64 = 0x9e37_79b9_7f4a_7c15;
 const IDS: usize = 1024;
 
 fast32::make_base32_alpha!(
-    FAST32_STALWART,
-    FAST32_STALWART_DECODE,
+    FAST32_UUMAIL,
+    FAST32_UUMAIL_DECODE,
     b"abcdefghijklmnopqrstuvwxyz792013"
 );
 
@@ -318,13 +318,13 @@ fn base32_u64(c: &mut Criterion) {
     let ids = ids();
     let texts: Vec<String> = ids
         .iter()
-        .map(|&id| encodify::base32::STALWART.encode_u64(id).to_string())
+        .map(|&id| encodify::base32::UUMAIL.encode_u64(id).to_string())
         .collect();
     let mut out = Vec::with_capacity(IDS * 16);
     group.throughput(Throughput::Elements(IDS as u64));
     bench(&mut group, "encodify", "encode", &ids[..], |ids| {
         ids.iter().for_each(|&id| {
-            black_box(encodify::base32::STALWART.encode_u64(black_box(id)));
+            black_box(encodify::base32::UUMAIL.encode_u64(black_box(id)));
         });
     });
     bench(
@@ -334,32 +334,32 @@ fn base32_u64(c: &mut Criterion) {
         &ids[..],
         |ids| {
             ids.iter().for_each(|&id| {
-                black_box(FAST32_STALWART.encode_u64(black_box(id)));
+                black_box(FAST32_UUMAIL.encode_u64(black_box(id)));
             });
         },
     );
     bench(&mut group, "encodify", "append", &ids[..], |ids| {
         out.clear();
         ids.iter().for_each(|&id| {
-            encodify::base32::STALWART.encode_u64_append(black_box(id), &mut out);
+            encodify::base32::UUMAIL.encode_u64_append(black_box(id), &mut out);
         });
         black_box(&out);
     });
     bench(&mut group, "fast32", "append", &ids[..], |ids| {
         out.clear();
         ids.iter().for_each(|&id| {
-            FAST32_STALWART.encode_u64_into(black_box(id), &mut out);
+            FAST32_UUMAIL.encode_u64_into(black_box(id), &mut out);
         });
         black_box(&out);
     });
     bench(&mut group, "encodify", "decode", &texts[..], |texts| {
         texts.iter().for_each(|text| {
-            black_box(encodify::base32::STALWART.decode_u64(black_box(text))).ok();
+            black_box(encodify::base32::UUMAIL.decode_u64(black_box(text))).ok();
         });
     });
     bench(&mut group, "fast32", "decode", &texts[..], |texts| {
         texts.iter().for_each(|text| {
-            black_box(FAST32_STALWART.decode_u64(black_box(text.as_bytes()))).ok();
+            black_box(FAST32_UUMAIL.decode_u64(black_box(text.as_bytes()))).ok();
         });
     });
     group.finish();

@@ -9,7 +9,7 @@ pub(crate) const INVALID: u8 = 0xff;
 pub(crate) const HALF_INVALID: u32 = 1 << 31;
 
 const STANDARD_SYMBOLS: &[u8; 32] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZ234567";
-const STALWART_SYMBOLS: &[u8; 32] = b"abcdefghijklmnopqrstuvwxyz792013";
+const UUMAIL_SYMBOLS: &[u8; 32] = b"abcdefghijklmnopqrstuvwxyz792013";
 #[cfg(encodify_x86)]
 const LETTERS: usize = 26;
 
@@ -29,7 +29,7 @@ pub(crate) struct Tables {
 }
 
 pub(crate) static STANDARD: Tables = Tables::new(STANDARD_SYMBOLS);
-pub(crate) static STALWART: Tables = Tables::new(STALWART_SYMBOLS);
+pub(crate) static UUMAIL: Tables = Tables::new(UUMAIL_SYMBOLS);
 
 impl Tables {
     const fn new(symbols: &[u8; 32]) -> Self {
@@ -228,7 +228,7 @@ mod tests {
 
     #[test]
     fn simd_constants_match_the_scalar_tables() {
-        for tables in [&STANDARD, &STALWART] {
+        for tables in [&STANDARD, &UUMAIL] {
             for byte in 0..=u8::MAX {
                 let expected = tables.decode[byte as usize];
                 let expected = (expected != INVALID).then_some(expected);
@@ -243,9 +243,9 @@ mod tests {
     }
 
     #[test]
-    fn stalwart_alphabet_is_lowercase_only() {
+    fn uumail_alphabet_is_lowercase_only() {
         for byte in b'A'..=b'Z' {
-            assert_eq!(STALWART.decode[byte as usize], INVALID);
+            assert_eq!(UUMAIL.decode[byte as usize], INVALID);
         }
         for byte in b'a'..=b'z' {
             assert_eq!(STANDARD.decode[byte as usize], INVALID);

@@ -57,7 +57,7 @@ impl Base32 {
 /// use std::io::Write;
 ///
 /// let mut key = String::from("app_");
-/// let mut encoder = base32::STALWART.encoder(&mut key);
+/// let mut encoder = base32::UUMAIL.encoder(&mut key);
 /// encoder.push(&[0x00, 0x00, 0x00, 0x2a]);
 /// encoder.write_all(b"secret")?;
 /// encoder.finish();
@@ -200,7 +200,7 @@ impl<B: Buffer> fmt::Debug for Encoder<'_, B> {
 /// ```
 /// use encodify::base32;
 ///
-/// let mut decoder = base32::STALWART.decoder("mfrgg.rest");
+/// let mut decoder = base32::UUMAIL.decoder("mfrgg.rest");
 /// assert_eq!(decoder.by_ref().collect::<Vec<_>>(), b"abc");
 /// assert_eq!(decoder.remaining(), b".rest");
 /// ```

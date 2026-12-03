@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0 OR MIT
  */
 
-//! Base32 (RFC 4648 section 6) and the Stalwart base32 alphabet.
+//! Base32 (RFC 4648 section 6) and the UUMail base32 alphabet.
 //!
 //! Every operation is a method on a [`Base32`] engine:
 //!
@@ -15,9 +15,9 @@
 //! assert_eq!(base32::STANDARD_NO_PAD.encode(b"foobar"), "MZXW6YTBOI");
 //! assert_eq!(base32::STANDARD.decode("MZXW6YTBOI======"), Ok(b"foobar".to_vec()));
 //!
-//! let id = base32::STALWART.encode_u64(20080258862541);
+//! let id = base32::UUMAIL.encode_u64(20080258862541);
 //! assert_eq!(&*id, "singleton");
-//! assert_eq!(base32::STALWART.decode_u64("singleton"), Ok(20080258862541));
+//! assert_eq!(base32::UUMAIL.decode_u64("singleton"), Ok(20080258862541));
 //! ```
 //!
 //! # Decoding rules
@@ -31,7 +31,7 @@
 //! encoding.
 //!
 //! Decoding is case-sensitive. [`STANDARD`] and [`STANDARD_NO_PAD`] accept only
-//! the uppercase symbols of RFC 4648 table 3, and [`STALWART`] only its
+//! the uppercase symbols of RFC 4648 table 3, and [`UUMAIL`] only its
 //! lowercase ones. Accepting both cases would give every value many
 //! encodings; RFC 6541 (ATPS) labels, which the DNS compares without regard to
 //! case, are only ever encoded.
@@ -46,7 +46,7 @@
 //! [`Base32::encode_u64`] and [`Base32::decode_u64`] write a `u64` as a
 //! positional numeral: the first symbol carries the top 4 bits and the next
 //! twelve carry 5 bits each, leading zero symbols are dropped, and zero is a
-//! single zero symbol. This is the format of Stalwart's JMAP ids.
+//! single zero symbol. This is the format of UUMail's JMAP ids.
 
 mod alphabet;
 mod decode;
@@ -69,9 +69,9 @@ use alphabet::Tables;
 pub enum Alphabet {
     /// `A-Z 2-7` (RFC 4648 section 6).
     Standard,
-    /// `a-z 7 9 2 0 1 3`, the alphabet of Stalwart ids, blob ids, states and
+    /// `a-z 7 9 2 0 1 3`, the alphabet of UUMail ids, blob ids, states and
     /// storage keys.
-    Stalwart,
+    UUMail,
 }
 
 /// How an engine writes and checks `=` padding.
@@ -102,8 +102,8 @@ pub const STANDARD: Base32 = Base32::new(Alphabet::Standard);
 /// labels.
 pub const STANDARD_NO_PAD: Base32 = STANDARD.with_padding(Padding::Omitted);
 
-/// Stalwart alphabet, never padded.
-pub const STALWART: Base32 = Base32::new(Alphabet::Stalwart).with_padding(Padding::Omitted);
+/// UUMail alphabet, never padded.
+pub const UUMAIL: Base32 = Base32::new(Alphabet::UUMail).with_padding(Padding::Omitted);
 
 impl Base32 {
     /// A padded engine for `alphabet`.
@@ -132,7 +132,7 @@ impl Base32 {
     pub(crate) const fn tables(&self) -> &'static Tables {
         match self.alphabet {
             Alphabet::Standard => &alphabet::STANDARD,
-            Alphabet::Stalwart => &alphabet::STALWART,
+            Alphabet::UUMail => &alphabet::UUMAIL,
         }
     }
 

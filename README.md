@@ -1,7 +1,7 @@
 # encodify
 
 [![crates.io](https://img.shields.io/crates/v/encodify)](https://crates.io/crates/encodify)
-[![build](https://github.com/stalwartlabs/encodify/actions/workflows/rust.yml/badge.svg)](https://github.com/stalwartlabs/encodify/actions/workflows/rust.yml)
+[![build](https://github.com/uumaillabs/encodify/actions/workflows/rust.yml/badge.svg)](https://github.com/uumaillabs/encodify/actions/workflows/rust.yml)
 [![docs.rs](https://img.shields.io/docsrs/encodify)](https://docs.rs/encodify)
 [![msrv](https://img.shields.io/crates/msrv/encodify)](https://crates.io/crates/encodify)
 [![crates.io](https://img.shields.io/crates/l/encodify)](http://www.apache.org/licenses/LICENSE-2.0)
@@ -25,7 +25,7 @@ _encodify_ is a fast **Base64, Base32, Quoted-Printable, RFC 2047, UTF-7 and PEM
     - values that end at a delimiter.
   - Incremental decoding for tokenizers, streaming to `io::Write`, `fmt::Display`, and compile-time encoding.
 - **Base32**:
-  - _RFC 4648_ alphabet with or without padding, and the Stalwart alphabet used by ids, blob ids and storage keys.
+  - _RFC 4648_ alphabet with or without padding, and the UUMail alphabet used by ids, blob ids and storage keys.
   - `u64` numerals as used by JMAP ids, streaming encoders and decoders, `fmt::Display`.
 - **Quoted-Printable**:
   - Body and attachment encoding with soft line breaks (_RFC 2045_), and lenient or strict decoding that borrows the input when there is nothing to rewrite.
@@ -69,7 +69,7 @@ assert_eq!(photo, b"Hello, world!");
 assert_eq!(&card[value.next..], b"END:VCARD\r\n");
 
 // Base32 JMAP ids and RFC 4648 text.
-assert_eq!(&*base32::STALWART.encode_u64(20080258862541), "singleton");
+assert_eq!(&*base32::UUMAIL.encode_u64(20080258862541), "singleton");
 assert_eq!(base32::STANDARD.encode(b"foobar"), "MZXW6YTBOI======");
 
 // Quoted-printable bodies and dkim-quoted-printable tags.

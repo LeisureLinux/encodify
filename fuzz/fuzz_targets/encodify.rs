@@ -326,7 +326,7 @@ const BASE32_ENGINES: [Base32; 4] = [
     base32::STANDARD,
     base32::STANDARD_NO_PAD,
     base32::STANDARD.with_padding(base32::Padding::Optional),
-    base32::STALWART,
+    base32::UUMAIL,
 ];
 
 struct Base32Case<'x>(&'x [u8]);
@@ -365,14 +365,14 @@ impl Base32Case<'_> {
             .first_chunk::<8>()
             .map(|bytes| u64::from_le_bytes(*bytes))
         {
-            let text = base32::STALWART.encode_u64(value);
-            assert_eq!(base32::STALWART.decode_u64(&*text), Ok(value));
+            let text = base32::UUMAIL.encode_u64(value);
+            assert_eq!(base32::UUMAIL.decode_u64(&*text), Ok(value));
             let mut appended = String::from("x");
-            base32::STALWART.encode_u64_append(value, &mut appended);
+            base32::UUMAIL.encode_u64_append(value, &mut appended);
             assert_eq!(appended.get(1..), Some(&*text));
         }
-        if let Ok(value) = base32::STALWART.decode_u64(input) {
-            let text = base32::STALWART.encode_u64(value);
+        if let Ok(value) = base32::UUMAIL.decode_u64(input) {
+            let text = base32::UUMAIL.encode_u64(value);
             let zeros = input.iter().take_while(|&&byte| byte == b'a').count();
             let trimmed = input
                 .get(zeros.min(input.len().saturating_sub(1))..)
